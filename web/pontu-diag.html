@@ -1,0 +1,774 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<!-- **** H E A D **** -->
+<head>	
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<title>Pontu-diag</title>
+	
+	<style>
+	#btnValid {display:none;}
+
+	#pontu {
+		border-collapse: collapse;
+		margin:auto;
+		padding:0px;
+	}
+
+
+	#pontu td {
+		margin:0px;
+		padding:2px;
+		width:60px;height: 60px;
+	}
+
+	.ile span {
+		display:inline-block;
+		width:60px;	height:60px;
+		border-radius : 50%;
+		border: 2px solid black;
+		text-align:center;
+	}
+
+	.pont_h, .pont_v {
+		position:relative;
+	}
+
+	.pont_h span {
+		display:inline-block;
+		width:60px;	height:30px;
+		border: 2px solid black;
+		position:relative; 
+		text-align:center;
+	}
+
+	.pont_v span{
+		display:inline-block;
+		width:30px;	height:60px;
+		border: 2px solid black;
+		position:relative;
+		left:15px; 
+		text-align:center;
+	}
+
+	.selectionne {
+		border: 2px solid black;
+	}
+
+	.j1 {
+		background-color:red;	
+		color:white;
+	}
+
+	.j2 {
+		background-color:blue;
+		color:white;
+	}
+
+	.trait:hover {
+		cursor:pointer; 
+		border: 4px solid black;
+		width:56px;height:56px;
+	}
+	
+	.j {
+		text-align:center; 
+	}
+
+	.j.selectionne {
+		cursor:pointer; 
+		border: 8px white double !important;
+		width:48px;height:48px;
+	}
+
+	.candidat-j1:hover,.candidat-j2:hover {
+		background-color:lightgrey;
+		cursor:pointer; 
+	}
+
+	.candidat-j1 {
+		border:2px red dashed !important;
+	}
+
+	.candidat-j2 {
+		border:2px blue dashed !important;
+	}
+
+
+	.candidat-p1 span {
+		border : 2px dashed red; 
+	}
+
+	.candidat-p2 span {
+		border : 2px dashed blue; 
+	}
+
+	.candidat-p1 span:hover, .candidat-p2 span:hover {
+		background-color:lightgrey;
+		cursor:pointer; 
+	}
+
+	.bloque {
+		background-image:url(ressources/croix.png);
+		background-position:center 75%;
+		background-size: 50%;
+		background-repeat:no-repeat;
+	}
+	
+	.roi {
+		background-image:url(ressources/king.png);
+		background-repeat:no-repeat;
+		background-size: 50%;
+		background-position:center 75%;
+	}
+	
+	.bloque.roi {
+		background-image:url(ressources/kingblocked.png);
+		background-repeat:no-repeat;
+		background-size: 50%;
+		background-position:center 75%;
+	}
+
+	#legende, #notes, #divFen, #scores {
+		text-align:center;
+		border:1px solid black; 
+		padding :5px;
+		margin:5px;
+	}
+	
+		
+	#page{
+		width:900px;
+		height:750px;
+		margin:auto;
+		position:relative;
+	}
+
+</style>
+<script src="js/jquery.js"></script>
+
+<script>
+	var nomsJoueurs = ["Joueur 1", "Joueur 2"];
+	var trait = 0; // 0 ou 1 // surtout pas de chaines de car.  
+	var firstKingBlocked = false; 
+	var is1blocked = false; 
+	var is2blocked = false;	
+	var tmpl_ile = $("<span>").html("&nbsp;");
+	var tmpl_pont_v = $("<span>").html("&nbsp;");
+	var tmpl_pont_h = $("<span>").html("&nbsp;");
+	var modeDeplacement = false; 
+	var modeSelection = false; 
+	var modeSuppression = false;
+	var classDeplacement = false; 
+	var jSelectionne = false; 
+	var coups1 = 0; 
+	var coups2 = 0; 
+	var cols = ["rouge","bleu"]; 
+	var origine, destination, pont; 
+
+	function infosJ(trait) {
+		return "(" + cols[trait] + ")"; 
+	}
+	
+	
+	function getNom(trait) {
+		// affiche des infos additionnelles sur chaque joueur 
+		// gérées pas le code js du jeu lui-même (couleurs...) 
+		var s = nomsJoueurs[trait];
+		if (infosJ(trait) != false) s+= " " + infosJ(trait); 
+		return s; 
+	}
+	
+	function afficherTrait(trait) {
+		// affiche le nom correspondant au numéro du joueur 
+		$("#trait").html(getNom(trait));
+	}
+
+
+	function terminerPartie(traitVainqueur) {
+		// trait peut valoir 2 si égalité 
+		console.log("terminerPartie"); 
+		
+		// TODO : ne plus permettre suppression de ponts
+		modeSuppression = false;
+		modeDeplacement = false;
+		modeSelection = false; 
+		
+		$(".pont_h").removeClass("candidat-p1"); 
+		$(".pont_v").removeClass("candidat-p1");
+		$(".pont_h").removeClass("candidat-p2"); 
+		$(".pont_v").removeClass("candidat-p2"); 
+		
+		
+		if (traitVainqueur < 2 ) { 
+			$("#vainqueur").html("Vainqueur : " + nomsJoueurs[traitVainqueur]);
+			window.setTimeout(function(){
+				alert("Partie terminée. Victoire de " + nomsJoueurs[traitVainqueur] + " !");
+			},100);
+		} else if (traitVainqueur == 2 ) {
+			$("#vainqueur").html("Egalité");
+			window.setTimeout(function(){
+				alert("Partie terminée. Egalité !");
+			},100);
+		} else {
+			$("#vainqueur").html("Partie interrompue");
+			window.setTimeout(function(){
+				alert("Partie interrompue.");
+			},100);
+		}
+
+		
+	}
+
+	function updateFreedom() {
+		// met à jour le nb de coups possibles de chaque camp 
+		var nb1 = 0; 
+		var nb2 = 0; 
+		coups1 = 0; 
+		coups2 = 0; 
+
+		$(".j").each(function(){
+			var i = $(this).parent().data("i");
+			var j = $(this).parent().data("j");
+			var f= 0; 
+			//console.log(i + " " + j);
+			var joueur; 
+			if ($(this).hasClass("j1")) joueur = 1; else joueur=2;
+
+			if (		(i>0) 
+					&& 	($(".i_"+(i-1)+".j_"+j+".pont_h span").length>0)){
+				//$(".i_"+(i-1)+".j_"+j+".pont_h").addClass("candidat-p1");
+				f++; // nomb de ponts 
+				if (!$(".i_"+(i-2)+".j_"+j+".ile span").hasClass("j"))  {
+					if (joueur ==1) coups1++; 
+					else coups2++; 
+				}
+			}
+
+			if (		(j>0) 
+					&& 	($(".i_"+i+".j_"+(j-1)+".pont_v span").length>0)){
+				//$(".i_"+i+".j_"+(j-1)+".pont_v").addClass("candidat-p1");
+				f++;
+				if (!$(".i_"+i+".j_"+(j-2)+".ile span").hasClass("j"))  {
+					if (joueur ==1) coups1++; 
+					else coups2++; 
+				}
+			}
+
+			if (		(i<8) 
+					&& 	($(".i_"+(i+1)+".j_"+j+".pont_h span").length>0)){
+				//$(".i_"+(i+1)+".j_"+j+".pont_h").addClass("candidat-p1"); 
+				f++;
+				if (!$(".i_"+(i+2)+".j_"+j+".ile span").hasClass("j"))  {
+					if (joueur ==1) coups1++; 
+					else coups2++; 
+				}
+			}
+
+			if (		(j<8) 
+					&& 	($(".i_"+i+".j_"+(j+1)+".pont_v span").length>0)){
+				//$(".i_"+i+".j_"+(j+1)+".pont_v").addClass("candidat-p1");
+				f++;
+				if (!$(".i_"+i+".j_"+(j+2)+".ile span").hasClass("j"))  {
+					if (joueur ==1) coups1++; 
+					else coups2++; 
+				}							
+			} 
+
+			if (f==0) {
+				$(this).removeClass("j trait").addClass("bloque");
+				console.log("bloque!");
+				// ça ne se produit qu'une fois : ensuite le pion n'est plus un "j"
+				if( $(this).hasClass("roi") ) {
+					// TODO : il peut y avoir des cas d'égalité !!
+					// rajouter condition pour vérifier si l'autre roi ne serait pas bloqué aussi... 
+					// souci : fonctionne en itérant sur les pions.. =>on traite ça après
+					if (joueur==1) is1blocked = true; 
+					else is2blocked = true; 
+				}
+			}
+			else {
+				if (joueur==1) nb1++; 
+				else nb2++;  
+			}
+			//$(this).html(f);
+		});
+		
+		// fin .each : c'est le moment pour déterminer les rois - pas avant
+		if (!firstKingBlocked) {
+			if ( (is1blocked) && (!is2blocked) ) {
+				firstKingBlocked = 1; 
+				$("#fkb").html(nomsJoueurs[firstKingBlocked-1] + " ("+cols[firstKingBlocked-1]+")");
+			}
+			if ( (is2blocked) && (!is1blocked) ) {
+				firstKingBlocked = 2; 
+				$("#fkb").html(nomsJoueurs[firstKingBlocked-1] + " ("+cols[firstKingBlocked-1]+")");
+			}
+		}
+				
+		console.log("nb1=" +nb1);
+		console.log("nb2=" +nb2);
+
+		console.log("coups1=" +coups1);
+		console.log("coups2=" +coups2);
+
+		if ( (nb1==0) && (nb2==0) ) {	
+			// TODO : il peut y avoir des cas d'égalité !!
+			if (!firstKingBlocked) terminerPartie(2); 
+			else terminerPartie(2-firstKingBlocked); // fkb vaut 1(vainqueur 1) ou 2(vainqueur 0) 
+		}
+		else if (nb1==0) {	
+			terminerPartie(1);
+		}
+		else if (nb2==0) {	
+			terminerPartie(0);
+		}
+	}
+
+
+
+	function initPions(nbPoses, ordreRoi) {
+		// ordre roi peut valoir 1, 2 ou 3 
+		// les rouges commencent
+		// TODO : traiter cas annulation par ESC 
+		var pos; 
+		
+		if (nbPoses<6) 
+		{
+			do {
+				if (Math.floor(nbPoses/2)==(ordreRoi-1)) 
+					pos = parseInt(prompt("Indice Roi " + cols[trait] + " ?"));	
+				else 
+					pos = parseInt(prompt("Indice Pion " + cols[trait] + " ?"));		
+				if ( isNaN(pos) || (pos <0) || (pos  >24) || $(".ile_"+pos + " span").hasClass("j") ){
+						pos = false;
+						alert("Indice incorrect pour un pion !");
+				} 
+			} while (pos === false); 
+			
+		
+			
+			if (Math.floor(nbPoses/2)==(ordreRoi-1)) $(".ile_"+pos + " span").addClass("roi j j"+(trait+1)); 
+			else $(".ile_"+pos + " span").addClass("j j"+(trait+1)); 
+			trait = 1-trait; 
+			window.setTimeout(initPions,100, nbPoses+1,ordreRoi);
+			 
+		} else {
+			// On a fini ! 
+			$(".j" + (trait+1)).addClass("trait");
+		}
+		
+	}
+
+
+	
+	$(document).on("keyup", function(ctx){
+		if ((modeDeplacement) && (ctx.key == "Escape")) $(jSelectionne).click();
+	});
+
+	$(document).on("click",".candidat-p1 span, .candidat-p2 span", function(){ 
+		if ($(this).parent().hasClass("candidat-p"+(trait+1))) {
+			console.log("click1 : validation suppression pont");
+			pont = $(this).parent().data("i") + "_" + $(this).parent().data("j");
+			
+			$(this).remove();
+			modeSuppression = false; 
+			modeSelection = true; //TODO
+			$(".pont_h").removeClass("candidat-p" + (trait+1)); 
+			$(".pont_v").removeClass("candidat-p" + (trait+1)); 
+
+			trait = 1- trait; 
+			afficherTrait(trait);
+
+			$(".j" + (trait+1) ).addClass("trait");
+			updateFreedom(); // risque d'appeler terminerPartie !!
+			
+			//TODO
+			if (modeSelection) {
+				if ( ((trait==0) && coups1==0) || ((trait==1) && coups2==0)) {
+					$(".trait").removeClass("trait");
+					modeSuppression = true; 
+					$(".pont_h").addClass("candidat-p" + (trait+1)); 
+					$(".pont_v").addClass("candidat-p" + (trait+1)); 
+				}
+			}
+			
+		}
+	});
+
+	$(document).on("click",".candidat-j1, .candidat-j2", function(){ 
+		if ($(this).hasClass("candidat-j"+(trait+1))) {
+			console.log("click2 : validation déplacement pion");
+			var jS = jSelectionne; 
+
+		 	$(jS).click(); // invalider sélection  
+			$(jS).removeClass("j");
+			$(jS).removeClass("j"+(trait+1));
+			 
+			$(this).addClass("j j"+(trait+1));
+			
+			if ($(jS).hasClass("roi")) {
+				$(jS).removeClass("roi");
+				$(this).addClass("roi");
+			}
+			
+			$(".trait").removeClass("trait");
+			
+
+			console.log("destination : i:" + $(this).parent().data("i") + " j:" + $(this).parent().data("j"));
+			destination = $(this).parent().data("i") + "_" + $(this).parent().data("j"); 
+			modeSuppression = true; 
+			$(".pont_h").addClass("candidat-p" + (trait+1)); 
+			$(".pont_v").addClass("candidat-p" + (trait+1)); 
+			updateFreedom();
+		}
+	});
+
+
+	$(document).on("click",".trait", function(){ 
+		if (modeDeplacement 
+			&& ($(this).attr("class") != classDeplacement)) {
+			console.log(classDeplacement);
+			$(jSelectionne).click(); 
+			$(this).click();
+			return;
+		} 
+
+		if ($(this).hasClass("selectionne")) {
+			console.log("click3 : annulation déplacement");
+			$(this).removeClass("selectionne");
+			classDeplacement = false; 
+			modeDeplacement = false; 	
+			jSelectionne = false; 
+			$(".candidat-j1").removeClass("candidat-j1");
+			$(".candidat-j2").removeClass("candidat-j2");
+		} 
+		else {
+			console.log("click4 : début déplacement");
+			$(this).addClass("selectionne");
+			classDeplacement = $(this).attr("class"); 
+			modeDeplacement = true; 
+			jSelectionne = $(this);
+
+			// On calcule les cibles potentielles 	
+			var i = $(this).parent().data("i");
+			var j = $(this).parent().data("j");
+			console.log("selection origine i_" + i + " j_" + j);
+			origine = i + "_" + j; 
+
+			//console.log(".i_"+(i-1)+".j_"+j+".pont_h");
+
+			if (		(i>0) 
+					&& 	($(".i_"+(i-1)+".j_"+j+".pont_h span").length>0)
+					&& 	($(".i_"+(i-2)+".j_"+j+".ile .j").length == 0)){
+				//$(".i_"+(i-1)+".j_"+j+".pont_h span").addClass("candidat");
+				$(".i_"+(i-2)+".j_"+j+".ile span").addClass("candidat-j"+(trait+1));
+			}
+
+			if (		(j>0) 
+					&& 	($(".i_"+i+".j_"+(j-1)+".pont_v span").length>0)
+					&&  ($(".i_"+i+".j_"+(j-2)+".ile .j").length==0)){
+				//$(".i_"+i+".j_"+(j-1)+".pont_v span").addClass("candidat");
+				$(".i_"+i+".j_"+(j-2)+".ile span").addClass("candidat-j"+(trait+1));  
+			}
+
+			if (		(i<8) 
+					&& 	($(".i_"+(i+1)+".j_"+j+".pont_h span").length>0)
+					&& ($(".i_"+(i+2)+".j_"+j+".ile .j").length == 0)){
+				//$(".i_"+(i+1)+".j_"+j+".pont_h span").addClass("candidat"); 
+				$(".i_"+(i+2)+".j_"+j+".ile span").addClass("candidat-j"+(trait+1)); 		
+			}
+
+			if (		(j<8) 
+					&& 	($(".i_"+i+".j_"+(j+1)+".pont_v span").length>0)
+					&&  ($(".i_"+i+".j_"+(j+2)+".ile .j").length ==0)){
+				//$(".i_"+i+".j_"+(j+1)+".pont_v span").addClass("candidat");				
+				$(".i_"+i+".j_"+(j+2)+".ile span").addClass("candidat-j"+(trait+1)); 
+			}
+
+
+		}
+
+	});
+	
+	
+function resetPlateau() {
+		$(".ile").empty(); 
+		$(".pont_v").empty(); 
+		$(".pont_h").empty(); 
+		
+		$(".ile").append(tmpl_ile.clone());
+		$(".ile").each(function(){
+			$("span", $(this)).text($(this).data("ile"));
+		}); 
+		
+		$(".pont_v").append(tmpl_pont_v.clone());
+		$(".pont_v").each(function(){
+			$("span", $(this)).text($(this).data("pont"));
+		}); 
+		
+		$(".pont_h").append(tmpl_pont_h.clone());
+		$(".pont_h").each(function(){
+			$("span", $(this)).text($(this).data("pont"));
+		}); 
+		
+		$("#numDiag").html("?"); 
+		$("#trait").html("?");
+		$("#fkb").html("?");
+		$("#vainqueur").html("?");
+		$("#fen").html("?");
+		$("#notes").html("Placer ici vos notes");
+		
+		$(".trait").removeClass("trait");
+		
+		firstKingBlocked = false; 
+		is1blocked = false; 
+		is2blocked = false; 
+		
+		modeSelection = true;
+		modeSuppression = false; 
+		modeDeplacement = false; 
+};
+
+
+// Partie refresh
+var filename="diag.js"; // les chemins des fichiers sont fournis relativement au répertoire data
+
+$(document).ready(function(){
+	resetPlateau();
+	$("#filename").val(filename);
+
+	$("#btnLoad").click(function(){
+		resetPlateau();
+		getJson($("#filename").val()); 
+	});
+	
+	window.setTimeout(refresh,0);
+
+	$("#filename").change(function (){
+		filename = $(this).val();
+		$(this).animate({opacity: 0.25},1000, function(){
+			$(this).animate({opacity: 1});
+		});
+	});
+
+});
+
+function refresh() {
+	console.log("refresh");
+	getJson();
+}
+
+function getJson() {
+	var scriptElement = document.createElement('script');
+	scriptElement.src = "data/" + filename + '?cle=' + Math.random();
+	document.body.appendChild(scriptElement);
+}
+
+
+function traiterJson(oRep){
+	var i; 
+	resetPlateau();
+
+	// diagramme 
+	$("#numDiag").html(oRep.numDiag);
+	
+	// trait 
+	trait = oRep.trait-1;
+	afficherTrait(trait);
+	
+	// vainqueur : plus dans la spécification
+	// if (oRep.vainqueur) {
+	// 	$("#vainqueur").html(nomsJoueurs[oRep.vainqueur-1] + " ("+cols[oRep.vainqueur-1]+")");
+	// }
+	
+	// premier roi bloqué ? 
+	if(oRep.premierRoiBloque) {
+		firstKingBlocked = oRep.premierRoiBloque;  
+		$("#fkb").html(nomsJoueurs[firstKingBlocked-1] + " ("+cols[firstKingBlocked-1]+")");
+	}  
+	
+	//fenrle ? 
+	if (oRep.fenrle) {
+		$("#fen").html(oRep.fenrle);
+	}
+	
+	//notes ? 
+	if (oRep.notes) {
+		$("#notes").html(oRep.notes);
+	}
+	
+	// placement des pions rouges et bleus 
+	
+	for (i=0;i<oRep.j1.pions.length;i++) {
+		$(".ile_" + oRep.j1.pions[i]+ " span").addClass("j j1"); 
+	}
+	
+	for (i=0;i<oRep.j2.pions.length;i++) {
+		$(".ile_" + oRep.j2.pions[i]+ " span").addClass("j j2"); 
+	}
+	
+	$(".ile_" + oRep.j1.roi + " span").addClass("j j1 roi"); 
+	$(".ile_" + oRep.j2.roi + " span").addClass("j j2 roi"); 
+	
+	$(".j" + (trait+1)).addClass("trait"); // les pions doivent exister d'abord !
+	// Utile seulement si on veut jouer la position sur le plateau... 
+	
+	for(i=0;i<oRep.ponts.length;i++) {
+		if (!oRep.ponts[i]) $(".pont_" + i + " span").remove(); 
+	}
+	
+	updateFreedom(); // peut appeler terminerPartie dès le départ ! 
+	
+	if (modeSelection) {
+		// Si c'est au tour d'un joueur qui ne peut bouger de pion, on allume les ponts
+		if ( ((trait==0) && coups1==0) || ((trait==1) && coups2==0)) {
+			$(".trait").removeClass("trait");
+			modeSuppression = true; 
+			$(".pont_h").addClass("candidat-p" + (trait+1)); 
+			$(".pont_v").addClass("candidat-p" + (trait+1)); 
+		}
+	}
+}
+
+</script>
+</head>
+
+<body>
+
+
+<h1>Pontu-diag</h1>
+Lire le fichier (sous data/) : <input type="text" id="filename"/> 
+<input type="button" id="btnLoad" value="relire fichier"/>
+
+<hr /> 
+
+<div id="page">
+	<table id="pontu">
+	<tr data-j="0">
+		<td class="i_0 j_0 ile ile_0" 	data-ile="0" data-i="0" data-j="0"></td>
+		<td class="i_1 j_0 pont_h pont_0" data-pont="0"	data-i="1" data-j="0"></td>
+		<td class="i_2 j_0 ile ile_1" 	data-ile="1" data-i="2" data-j="0"></td>
+		<td class="i_3 j_0 pont_h pont_1" data-pont="1" 	data-i="3" data-j="0"></td>
+		<td class="i_4 j_0 ile ile_2" 	data-ile="2" data-i="4" data-j="0"></td>
+		<td class="i_5 j_0 pont_h pont_2" data-pont="2" 	data-i="5" data-j="0"></td>
+		<td class="i_6 j_0 ile ile_3" 	data-ile="3" data-i="6" data-j="0"></td>
+		<td class="i_7 j_0 pont_h pont_3" data-pont="3" 	data-i="7" data-j="0"></td>
+		<td class="i_8 j_0 ile ile_4" 	data-ile="4" data-i="8" data-j="0"></td>
+	</tr>
+	<tr data-j="1">
+		<td class="i_0 j_1 pont_v pont_4" data-pont="4" data-i="0" data-j="1"></td>
+		<td></td>
+		<td class="i_2 j_1 pont_v pont_5" data-pont="5" data-i="2" data-j="1"></td>
+		<td></td>
+		<td class="i_4 j_1 pont_v pont_6" data-pont="6" data-i="4" data-j="1"></td>
+		<td></td>
+		<td class="i_6 j_1 pont_v pont_7" data-pont="7" data-i="6" data-j="1"></td>
+		<td></td>
+		<td class="i_8 j_1 pont_v pont_8" data-pont="8" data-i="8" data-j="1"></td>
+	</tr>
+	<tr data-j="2">
+		<td class="i_0 j_2 ile ile_5" 	data-ile="5" data-i="0" data-j="2"></td>
+		<td class="i_1 j_2 pont_h pont_9" data-pont="9" 	data-i="1" data-j="2"></td>
+		<td class="i_2 j_2 ile ile_6" 	data-ile="6" data-i="2" data-j="2"></td>
+		<td class="i_3 j_2 pont_h pont_10" data-pont="10" 	data-i="3" data-j="2"></td>
+		<td class="i_4 j_2 ile ile_7" 	data-ile="7" data-i="4" data-j="2"></td>
+		<td class="i_5 j_2 pont_h pont_11" data-pont="11" 	data-i="5" data-j="2"></td>
+		<td class="i_6 j_2 ile ile_8" 	data-ile="8" data-i="6" data-j="2"></td>
+		<td class="i_7 j_2 pont_h pont_12" data-pont="12" 	data-i="7" data-j="2"></td>
+		<td class="i_8 j_2 ile ile_9" 	data-ile="9" data-i="8" data-j="2"></td>
+	</tr>
+	<tr data-j="3">
+		<td class="i_0 j_3 pont_v pont_13" data-pont="13" data-i="0" data-j="3"></td>
+		<td></td>
+		<td class="i_2 j_3 pont_v pont_14" data-pont="14" data-i="2" data-j="3"></td>
+		<td></td>
+		<td class="i_4 j_3 pont_v pont_15" data-pont="15" data-i="4" data-j="3"></td>
+		<td></td>
+		<td class="i_6 j_3 pont_v pont_16" data-pont="16" data-i="6" data-j="3"></td>
+		<td></td>
+		<td class="i_8 j_3 pont_v pont_17" data-pont="17" data-i="8" data-j="3"></td>
+	</tr>
+	<tr data-j="4">
+		<td class="i_0 j_4 ile ile_10" data-ile="10" 	data-i="0" data-j="4"></td>
+		<td class="i_1 j_4 pont_h pont_18" data-pont="18" 	data-i="1" data-j="4"></td>
+		<td class="i_2 j_4 ile ile_11" data-ile="11" 	data-i="2" data-j="4"></td>
+		<td class="i_3 j_4 pont_h pont_19" data-pont="19" 	data-i="3" data-j="4"></td>
+		<td class="i_4 j_4 ile ile_12" data-ile="12" 	data-i="4" data-j="4"></td>
+		<td class="i_5 j_4 pont_h pont_20" data-pont="20" 	data-i="5" data-j="4"></td>
+		<td class="i_6 j_4 ile ile_13" data-ile="13" 	data-i="6" data-j="4"></td>
+		<td class="i_7 j_4 pont_h pont_21" data-pont="21" 	data-i="7" data-j="4"></td>
+		<td class="i_8 j_4 ile ile_14" data-ile="14" 	data-i="8" data-j="4"></td>
+	</tr>
+	<tr data-j="5">
+		<td class="i_0 j_5 pont_v pont_22" data-pont="22" data-i="0" data-j="5"></td>
+		<td></td>
+		<td class="i_2 j_5 pont_v pont_23" data-pont="23" data-i="2" data-j="5"></td>
+		<td></td>
+		<td class="i_4 j_5 pont_v pont_24" data-pont="24" data-i="4" data-j="5"></td>
+		<td></td>
+		<td class="i_6 j_5 pont_v pont_25" data-pont="25" data-i="6" data-j="5"></td>
+		<td></td>
+		<td class="i_8 j_5 pont_v pont_26" data-pont="26" data-i="8" data-j="5"></td>
+	</tr>
+	<tr data-j="6">
+		<td class="i_0 j_6 ile ile_15" data-ile="15" 	data-i="0" data-j="6"></td>
+		<td class="i_1 j_6 pont_h pont_27" data-pont="27" 	data-i="1" data-j="6"></td>
+		<td class="i_2 j_6 ile ile_16" data-ile="16" 	data-i="2" data-j="6"></td>
+		<td class="i_3 j_6 pont_h pont_28" data-pont="28" 	data-i="3" data-j="6"></td>
+		<td class="i_4 j_6 ile ile_17" data-ile="17" 	data-i="4" data-j="6"></td>
+		<td class="i_5 j_6 pont_h pont_29" data-pont="29" 	data-i="5" data-j="6"></td>
+		<td class="i_6 j_6 ile ile_18" 	data-ile="18" data-i="6" data-j="6"></td>
+		<td class="i_7 j_6 pont_h pont_30" data-pont="30" 	data-i="7" data-j="6"></td>
+		<td class="i_8 j_6 ile ile_19" 	data-ile="19" data-i="8" data-j="6"></td>
+	</tr>
+	<tr data-j="7">
+		<td class="i_0 j_7 pont_v pont_31" data-pont="31" data-i="0" data-j="7"></td>
+		<td></td>
+		<td class="i_2 j_7 pont_v pont_32" data-pont="32" data-i="2" data-j="7"></td>
+		<td></td>
+		<td class="i_4 j_7 pont_v pont_33" data-pont="33" data-i="4" data-j="7"></td>
+		<td></td>
+		<td class="i_6 j_7 pont_v pont_34" data-pont="34" data-i="6" data-j="7"></td>
+		<td></td>
+		<td class="i_8 j_7 pont_v pont_35" data-pont="35" data-i="8" data-j="7"></td>
+	</tr>
+	<tr data-j="8">
+		<td class="i_0 j_8 ile ile_20" 	data-ile="20" data-i="0" data-j="8"></td>
+		<td class="i_1 j_8 pont_h pont_36" data-pont="36" 	data-i="1" data-j="8"></td>
+		<td class="i_2 j_8 ile ile_21" 	data-ile="21" data-i="2" data-j="8"></td>
+		<td class="i_3 j_8 pont_h pont_37" data-pont="37" 	data-i="3" data-j="8"></td>
+		<td class="i_4 j_8 ile ile_22" 	data-ile="22" data-i="4" data-j="8"></td>
+		<td class="i_5 j_8 pont_h pont_38" data-pont="38" 	data-i="5" data-j="8"></td>
+		<td class="i_6 j_8 ile ile_23" 	data-ile="23" data-i="6" data-j="8"></td>
+		<td class="i_7 j_8 pont_h pont_39" data-pont="39" 	data-i="7" data-j="8"></td>
+		<td class="i_8 j_8 ile ile_24" 	data-ile="24" data-i="8" data-j="8"></td>
+	</tr>
+	</table>
+
+	<div id="legende">
+		<b>Diagramme</b> <span id="numDiag">?</span>
+		&nbsp;-&nbsp; <b>Trait</b> : <span id="trait">?</span>
+	</div>
+	<div id="scores">
+		<b>Premier roi bloqué</b> : <span id="fkb">?</span>
+	</div>
+	<div id="divFen">
+		<b>FENRLE :</b> <span id="fen">?</span>
+	</div>
+	<div id="notes">
+		Placer ici vos notes
+	</div>
+
+</div>
+
+</body>
+</html>
+
+
+
+
+
+
+

@@ -1,0 +1,5 @@
+Version du 14/03/2024
+
+Ajout du champ numCoup dans T_Position
+Protection contre les inclusions multiples de avalam.h
+

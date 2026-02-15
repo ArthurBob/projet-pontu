@@ -1,0 +1,5 @@
+./web/data/diag.js
+description
+sur plusieurs lignes
+contenue dans un fichier texte
+NB: chemin du fichier prévu pour une exécution depuis le répertoire build ou le répertoire racine
