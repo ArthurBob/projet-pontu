@@ -1,13 +1,13 @@
 traiterJson({
   "trait": 1,
-  "premierRoiBloque": 2,
+  "premierRoiBloque": 0,
   "j1":{
     "pions":[1,3],
     "roi":5
   },
   "j2":{
     "pions":[2,4],
-    "roi":7
+    "roi":6
   },
   "ponts":[
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
