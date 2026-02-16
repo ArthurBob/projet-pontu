@@ -3,10 +3,11 @@
 #include "utils.h" // on importe ici les fonctions qui sont dans utils.c
 #include <stdlib.h> // permet d'utiliser system("clear")
 
-
+#define TAILLE_MAX_CHEMIN 256
 
 int main(int argc, char** argv) {
     char nomFichier[TAILLE_MAX_CHEMIN];
+    
     // Appel de la fonction qui determine le chemin de sauvegarde
     determinerCheminSauvegarde(argc, argv, nomFichier); 
 
@@ -14,7 +15,6 @@ int main(int argc, char** argv) {
     
     // 3. Initialisation du plateau vide
     T_Position pos = getPositionInitiale();
-
 
     // 4. LA PHASE DE PLACEMENT (On appelle la fonction de ton binôme)
     // On met un & devant pos car la fonction a besoin d'un pointeur pour modifier le plateau
@@ -37,6 +37,11 @@ int main(int argc, char** argv) {
         T_ListesCoups coupsPossibles = getCoupsLegaux(pos);
         T_Coup coup_joue; // La variable qui va stocker le choix du joueur
 
+
+        // variable pour savoir si la saisie a bien fonctionné (Remplacé 'int' par 'octet')
+        char ligneSaisie[100]; // Pour lire la ligne entière tapée par le joueur
+        octet saisieCorrecte = 0;
+
         //Gestion de la saisie selon la situation du jeu
 
         //nbcPions renvoie le nombre de mouvements de pions possibles 
@@ -49,33 +54,42 @@ int main(int argc, char** argv) {
             coup_joue.origine = UNKNOWN;
             coup_joue.destination = UNKNOWN;
 
-            // Saisie du pont (Ici on utilise un scanf classique pour l'instant)
-            scanf("%hhu", &coup_joue.pont);
+            // Saisie du pont (Utilisation de fgets pour éviter les bugs de boucle infinie)
+            if (fgets(ligneSaisie, sizeof(ligneSaisie), stdin) != NULL) {
+                // On vérifie qu'il a bien lu 1 nombre
+                if (sscanf(ligneSaisie, "%hhu", &coup_joue.pont) == 1) {
+                    saisieCorrecte = 1;
+                }
+            }
         }
         else {
             // Cas classique : le joueur se deplace et retire un pont 
             printf("Entrer origine destination pont (ex: 12 13 8) : ");
-            scanf("%hhu %hhu %hhu", &coup_joue.origine, &coup_joue.destination, &coup_joue.pont);
+            
+            if (fgets(ligneSaisie, sizeof(ligneSaisie), stdin) != NULL) {
+                // On vérifie qu'il a bien lu les 3 nombres
+                if (sscanf(ligneSaisie, "%hhu %hhu %hhu", &coup_joue.origine, &coup_joue.destination, &coup_joue.pont) == 3) {
+                    saisieCorrecte = 1;
+                }
+            }
         }
 
 
-        // Verifie si le coup tape par l joueur est autorisé
-        if(estValide(pos, coup_joue) == VRAI) {
+        // On verifie si le coup est complet (saisieCorrecte) ET s'il est légal (estValide)
+        if(saisieCorrecte == 1 && estValide(pos, coup_joue) == VRAI) {
             pos = jouerCoup(pos, coup_joue); // on met a jour le plateau
             majPosition(&pos); // Met à jour les variables internes (comme le trait)
             
             sauverPosition(pos, nomFichier);
-
         }
         else {
-            // Si le coup est invalide on affiche une erreur 
-            fprintf(stderr, "Erreur : Coup invalide !\n");
-
-            printf("Appuyez sur Entree pour recommencer le tour... \n");
-            viderBuffer(); // <-- TA FONCTION FAIT LE TRAVAIL ICI
-
+            // Ton message d'erreur personnalisé !
+            printf("\nDeplacement pas possible, veuillez reessayer.\n");
+            printf("Appuyez sur Entree pour recommencer le tour... ");
+            
+            // viderBuffer() agit ici comme une pause parfaite, attendant la touche Entrée
+            viderBuffer(); 
         }
-
 
     }
 
@@ -90,8 +104,9 @@ int main(int argc, char** argv) {
     T_Score scoreFinal = calculerScore(pos); 
     afficherScore(scoreFinal);
 
-    // Le vainqueur 
-    int vainqueur = partieFinie(pos);
+    // Le vainqueur (Remplacé 'int' par 'octet')
+    octet vainqueur = partieFinie(pos);
+    
     if (vainqueur == 1) {
         printf("\nVICTOIRE ! Le Joueur 1 (Rouge) remporte la partie !\n\n");
     } else if (vainqueur == 2) {
@@ -101,14 +116,4 @@ int main(int argc, char** argv) {
     }
 
     return 0;
-
-
-
-
-
-    return 0;
 }
-
-
-
-
