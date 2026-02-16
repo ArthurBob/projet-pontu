@@ -79,18 +79,24 @@ void sauverPosition(T_Position p, char *nomFichier) {
 
 
 
-int main(int argc, char ** argv){
+int main(int argc, char** argv) {
+    // 1. Définir un nom de fichier par défaut
+    char* nomFichier = "web/data/refresh-data.js";
 
-	// 1. On crée une position avec des pions déjà placés
+    // 2. Si l'utilisateur a donné un argument, on l'utilise
+    if (argc > 1) {
+        nomFichier = argv[1];
+    }
+
+    printf("Le jeu va sauvegarder dans : %s\n", nomFichier);
+
+    // Initialisation du jeu
     T_Position pos = getPositionInitialeStandard();
+    
+    // Et quand tu appelles ta fonction :
+    sauverPosition(pos, nomFichier);
 
-    // 2. On appelle TA fonction
-    // Attention au chemin : il doit correspondre à ton arborescence
-    sauverPosition(pos, "web/data/refresh-data-test.js");
-
-    printf("Test terminé. Allez vérifier le fichier et le navigateur !\n");
     return 0;
-
 }
 
 
