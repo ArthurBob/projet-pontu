@@ -7,6 +7,9 @@ void viderBuffer() {
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
+/*---------------------------------------------------------------------------------------*/
+/*---------------------------------------------------------------------------------------*/
+
 
 
 void sauverPosition(T_Position p, char *nomFichier) {
@@ -75,6 +78,8 @@ void sauverPosition(T_Position p, char *nomFichier) {
 }
 
 
+/*---------------------------------------------------------------------------------------*/
+/*---------------------------------------------------------------------------------------*/
 
 
 /**
@@ -100,16 +105,15 @@ int est_occupee(T_Position p, octet ile_test) {
     return 0; 
 }
 
+/*---------------------------------------------------------------------------------------*/
+/*---------------------------------------------------------------------------------------*/
 
 
 /**
-	Cette fonction gère la position initiale des 6 pions (3 pour chaques joueurs dont 1 roi .)
-*/
-
-/**
-    Cette fonction gère la position initiale des 6 pions (3 pour chaque joueur dont 1 roi).
-*/
-void phasePlacement(T_Position *p){
+ * Cette fonction gère la position initiale des 6 pions (3 pour chaque joueur dont 1 roi).
+ * Elle prend le nom du fichier en paramètre pour permettre une sauvegarde dynamique.
+ */
+void phasePlacement(T_Position *p, char *nomFichier) {
 
     octet pionsPoses = 0; // Pour savoir le nombre de pions posés
     octet caseID; // Nous donne le numéro de l'ile choisie 
@@ -117,10 +121,10 @@ void phasePlacement(T_Position *p){
 
     printf("\n--- DEBUT DE LA PARTIE : PLACEMENT DES PIONS ---\n");
 
-    while (pionsPoses < 6){
+    while (pionsPoses < 6) {
         
         // Alternance des joueurs
-        if ((pionsPoses % 2) != 0){
+        if ((pionsPoses % 2) == 0) {
             joueur = ROU;
         } else {
             joueur = BLE;
@@ -128,6 +132,7 @@ void phasePlacement(T_Position *p){
 
         printf("Joueur %s entrez le numero de l'ile (0-24) pour le pion : ", COLNAME(joueur));
 
+        // Vérification de la saisie (robustesse)
         if (scanf("%hhu", &caseID) != 1) {
             printf("Erreur : Ce n'est pas un chiffre valide !\n");
             viderBuffer(); // Nettoie le clavier
@@ -138,7 +143,7 @@ void phasePlacement(T_Position *p){
 
         // VERIFICATION 1 : L'île existe-t-elle ?
         if (caseID >= NBILES) {
-            printf("Erreur : L'ile %hhu n'existe pas (max %d).\n", caseID, NBILES-1);
+            printf("Erreur : L'ile %hhu n'existe pas (max %d).\n", caseID, NBILES - 1);
         }
         // VERIFICATION 2 : L'île est-elle libre ?
         else if (est_occupee(*p, caseID)) {
@@ -152,16 +157,11 @@ void phasePlacement(T_Position *p){
                 p->j2[pionsPoses / 2].ile = caseID;
             }
             
-            pionsPoses++; // On incrémente SEULEMENT si le coup est valide
+            pionsPoses++; // On incrémente seulement si le coup est valide
             
-            // Mise à jour visuelle pour le Web
-            sauverPosition(*p, "web/data/refresh-data.js");
+            // Mise à jour visuelle pour le Web avec la variable nomFichier
+            sauverPosition(*p, nomFichier);
             printf("Pion place avec succes sur l'ile %hhu.\n\n", caseID);
         }
     }
 }
-
-// test 
-
-
-

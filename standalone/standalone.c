@@ -24,7 +24,7 @@ int main(int argc, char** argv) {
 
     // 4. LA PHASE DE PLACEMENT (On appelle la fonction de ton binôme)
     // On met un & devant pos car la fonction a besoin d'un pointeur pour modifier le plateau
-    phasePlacement(&pos);
+    phasePlacement(&pos, nomFichier);
 
 
 
@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
             // Si le coup est invalide on affiche une erreur 
             fprintf(stderr, "Erreur : Coup invalide !\n");
 
-            printf("Appuyez sur Entree pour recommencer le tour...");
+            printf("Appuyez sur Entree pour recommencer le tour... \n");
             viderBuffer(); // <-- TA FONCTION FAIT LE TRAVAIL ICI
 
         }
