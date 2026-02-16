@@ -25,4 +25,10 @@ void sauverPosition(T_Position pos, char* nomFichier);
 
 
 
+
+void viderBuffer();
+void sauverPosition(T_Position p, char *nomFichier);
+int est_occupee(T_Position p, octet ile_test);
+
+
 #endif
