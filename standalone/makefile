@@ -14,11 +14,11 @@ install: standalone.static standalone.exe
 LIB=-L../build/lib
 INC=-I../include -Wall
 
-standalone.exe:standalone.c 
-	gcc $(DEBUG) $(LIB) $(INC) standalone.c -o standalone.exe -lpontu
+standalone.exe: standalone.c utils.c utils.h
+	gcc $(DEBUG) $(LIB) $(INC) standalone.c utils.c -o standalone.exe -lpontu
 
-standalone.static:standalone.c 
-	gcc -static $(DEBUG) $(INC) $(LIB)  standalone.c -o standalone.static  -lpontu
+standalone.static: standalone.c utils.c utils.h
+	gcc -static $(DEBUG) $(INC) $(LIB) standalone.c utils.c -o standalone.static -lpontu
 
 clean: 
 	rm -rf standalone.exe standalone.static
