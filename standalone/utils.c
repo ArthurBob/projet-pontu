@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "utils.h"
+#include <string.h>
+
+
 
 void viderBuffer() {
     int c = 0;
@@ -158,10 +161,38 @@ void phasePlacement(T_Position *p, char *nomFichier) {
             }
             
             pionsPoses++; // On incrémente seulement si le coup est valide
+            majPosition(p);
             
             // Mise à jour visuelle pour le Web avec la variable nomFichier
             sauverPosition(*p, nomFichier);
             printf("Pion place avec succes sur l'ile %hhu.\n\n", caseID);
         }
+    }
+}
+
+
+void determinerCheminSauvegarde(int argc, char** argv, char* cheminFinal) {
+    
+    if (argc > 1) {
+        // CAS 1 : C'est un chemin absolu (commence par /) 
+        // ou un chemin déjà complet (contient déjà web/data/)
+        if (argv[1][0] == '/' || strstr(argv[1], "web/data/") != NULL) {
+            strncpy(cheminFinal, argv[1], TAILLE_MAX_CHEMIN - 1);
+            cheminFinal[TAILLE_MAX_CHEMIN - 1] = '\0';
+        } 
+        // CAS 2 : L'utilisateur a juste tapé un nom (ex: "partie1")
+        else {
+            // On construit le chemin relatif : web/data/ + le nom
+            sprintf(cheminFinal, "web/data/%s", argv[1]);
+            
+            // On vérifie s'il y a DEJA une extension (s'il y a un point)
+            if (strchr(argv[1], '.') == NULL) {
+                strcat(cheminFinal, ".js"); // S'il n'y a pas de point, on met .js par défaut
+            }
+        }
+    } 
+    else {
+        // CAS 3 : Aucun argument, on prend le fichier par défaut
+        strcpy(cheminFinal, "web/data/refresh-data.js");
     }
 }

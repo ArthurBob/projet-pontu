@@ -1,6 +1,6 @@
 #ifndef UTILS_H
 #define UTILS_H
-
+#define TAILLE_MAX_CHEMIN 256
 #include "pontu.h"
 
 // Déclarations des fonctions
@@ -27,6 +27,18 @@ int est_occupee(T_Position p, octet ile_test);
 
 
 void phasePlacement(T_Position *p, char *nomFichier);
+
+
+
+/**
+ * @brief Détermine le chemin absolu du fichier de sauvegarde.
+ * * Si un argument est fourni, il est utilisé (avec ajout automatique de web/data/ 
+ * si ce n'est pas un chemin absolu). Sinon, utilise un chemin par défaut.
+ * * @param argc Nombre d'arguments du programme.
+ * @param argv Tableau des arguments.
+ * @param cheminFinal Buffer (tableau) où sera stocké le chemin construit.
+ */
+void determinerCheminSauvegarde(int argc, char** argv, char* cheminFinal);
 
 
 #endif

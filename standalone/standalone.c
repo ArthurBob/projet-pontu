@@ -6,26 +6,23 @@
 
 
 int main(int argc, char** argv) {
-
-
-    // 1. Définir un nom de fichier par défaut
-    char* nomFichier = "web/data/refresh-data.js";
-
-    // 2. Si l'utilisateur a donné un argument, on l'utilise
-    if (argc > 1) {
-        nomFichier = argv[1];
-    }
+    char nomFichier[TAILLE_MAX_CHEMIN];
+    // Appel de la fonction qui determine le chemin de sauvegarde
+    determinerCheminSauvegarde(argc, argv, nomFichier); 
 
     printf("Le jeu va sauvegarder dans : %s\n", nomFichier);
     
     // 3. Initialisation du plateau vide
-    T_Position pos = getPositionInitialeStandard();
-    sauverPosition(pos, nomFichier);
+    T_Position pos = getPositionInitiale();
+
 
     // 4. LA PHASE DE PLACEMENT (On appelle la fonction de ton binôme)
     // On met un & devant pos car la fonction a besoin d'un pointeur pour modifier le plateau
     phasePlacement(&pos, nomFichier);
 
+    printf("\n--- DEBUG ---\n");
+    printf("Trait au joueur : %d\n", pos.trait);
+    printf("Partie finie ? %s\n", partieFinie(pos) ? "OUI" : "NON");
 
 
     while(!partieFinie(pos)) { // La fonction partieFinie retourne un booleen 
@@ -81,6 +78,29 @@ int main(int argc, char** argv) {
 
 
     }
+
+    system("clear");
+    printf("\n====================================\n");
+    printf("      LA PARTIE EST TERMINEE !      \n");
+    printf("====================================\n\n");
+    
+    afficherPosition(pos); 
+    
+    // Le score de chacun
+    T_Score scoreFinal = calculerScore(pos); 
+    afficherScore(scoreFinal);
+
+    // Le vainqueur 
+    int vainqueur = partieFinie(pos);
+    if (vainqueur == 1) {
+        printf("\nVICTOIRE ! Le Joueur 1 (Rouge) remporte la partie !\n\n");
+    } else if (vainqueur == 2) {
+        printf("\nVICTOIRE ! Le Joueur 2 (Bleu) remporte la partie !\n\n");
+    } else {
+        printf("\nMATCH NUL ! Egalite parfaite !\n\n");
+    }
+
+    return 0;
 
 
 
