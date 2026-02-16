@@ -17,12 +17,14 @@ int main(int argc, char** argv) {
     }
 
     printf("Le jeu va sauvegarder dans : %s\n", nomFichier);
-
-    // Initialisation du jeu
-    T_Position pos = getPositionInitialeStandard();
     
-    // Et quand tu appelles ta fonction :
+    // 3. Initialisation du plateau vide
+    T_Position pos = getPositionInitialeStandard();
     sauverPosition(pos, nomFichier);
+
+    // 4. LA PHASE DE PLACEMENT (On appelle la fonction de ton binôme)
+    // On met un & devant pos car la fonction a besoin d'un pointeur pour modifier le plateau
+    phasePlacement(&pos);
 
 
 

@@ -7,6 +7,8 @@ void viderBuffer() {
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
+
+
 void sauverPosition(T_Position p, char *nomFichier) {
 	// Ouverture du fichier en mode ecriture, on ecrase donc aussi le precedent
 	FILE *f = fopen(nomFichier, "w");
@@ -80,17 +82,17 @@ void sauverPosition(T_Position p, char *nomFichier) {
  * Renvoie 1 (Vrai) si occupée, 0 (Faux) si l'île est libre.
  */
 int est_occupee(T_Position p, octet ile_test) {
-    // On vérifie les 3 pions (2 normaux + 1 roi) du Joueur 1 (Rouge)
+    // On vérifie les 3 pions du Joueur 1 (Rouge)
     for (int i = 0; i < 3; i++) {
         if (p.j1[i].ile == ile_test) {
-            return 1; // On a trouvé un pion J1 sur cette case !
+            return 1; // On a trouvé un pion J1 sur cette case
         }
     }
     
     // On vérifie les 3 pions du Joueur 2 (Bleu)
     for (int i = 0; i < 3; i++) {
         if (p.j2[i].ile == ile_test) {
-            return 1; // On a trouvé un pion J2 sur cette case !
+            return 1; // On a trouvé un pion J2 sur cette case
         }
     }
     
@@ -99,75 +101,64 @@ int est_occupee(T_Position p, octet ile_test) {
 }
 
 
+
 /**
 	Cette fonction gère la position initiale des 6 pions (3 pour chaques joueurs dont 1 roi .)
 */
 
+/**
+    Cette fonction gère la position initiale des 6 pions (3 pour chaque joueur dont 1 roi).
+*/
 void phasePlacement(T_Position *p){
 
-	octet pionsPoses = 0; // Pour savoir le nombre de pion poser
-	octet caseID ; // Nous donne le numéro de l'ile choisie 
-	octet joueur ; // permet de savoir si c'est au tour du rouge ou du bleu
+    octet pionsPoses = 0; // Pour savoir le nombre de pions posés
+    octet caseID; // Nous donne le numéro de l'ile choisie 
+    octet joueur; // permet de savoir si c'est au tour du rouge ou du bleu
 
-	printf("\n--- DEBUT DE LA PARTIE : PLACEMENT DES PIONS ---\n");
+    printf("\n--- DEBUT DE LA PARTIE : PLACEMENT DES PIONS ---\n");
 
-	while (pionsPoses < 6){
-		
-		// ceci permet d'alterner les joueurs , savoir c'est a qui de poser son pion 
-		if ((pionsPoses % 2) != 0){
-			joueur = ROU;
-		}
-		else{
-			joueur = BLE;
-		}
+    while (pionsPoses < 6){
+        
+        // Alternance des joueurs
+        if ((pionsPoses % 2) != 0){
+            joueur = ROU;
+        } else {
+            joueur = BLE;
+        }
 
-		printf("Joueur %s entrez le numéro de l'îles (0-24) pour le pion ?", COLNAME(joueur));
+        printf("Joueur %s entrez le numero de l'ile (0-24) pour le pion : ", COLNAME(joueur));
 
-		// permet de Vérifier que la saisie du joueur est bien un chiffre 
-		// Crée une fonction qui fait cela 
-
-		if (scanf("%hhu", &caseID) != 1) {
+        if (scanf("%hhu", &caseID) != 1) {
             printf("Erreur : Ce n'est pas un chiffre valide !\n");
-            viderBuffer(); // Nettoie le clavier (venant de ton utils.c)
+            viderBuffer(); // Nettoie le clavier
             continue;      // Recommence la boucle au début
+        }
 
-		}
+        viderBuffer(); // Nettoyage systématique après une bonne saisie
 
-		viderBuffer(); // Nettoyage systématique après une bonne saisie
-
-		// VERIFICATION 1 : L'île existe-t-elle ?
+        // VERIFICATION 1 : L'île existe-t-elle ?
         if (caseID >= NBILES) {
             printf("Erreur : L'ile %hhu n'existe pas (max %d).\n", caseID, NBILES-1);
         }
-
-		// VERIFICATION 2 : L'île est-elle libre ? (venant de ton utils.c)
+        // VERIFICATION 2 : L'île est-elle libre ?
         else if (est_occupee(*p, caseID)) {
             printf("Erreur : L'ile %hhu est deja occupee par un pion !\n", caseID);
         }
-
-		else {
+        // TOUT EST BON : On place le pion !
+        else {
             if (joueur == ROU) {
-				// On remplit le tableau j1. 
-                // pionsPoses/2 donne l'index : 0/2=0, 2/2=1, 4/2=2.
                 p->j1[pionsPoses / 2].ile = caseID;
             } else {
-				// pareil que pour le pion j1
                 p->j2[pionsPoses / 2].ile = caseID;
             }
-            pionsPoses++;
             
-            // Mise à jour visuelle immédiate
+            pionsPoses++; // On incrémente SEULEMENT si le coup est valide
+            
+            // Mise à jour visuelle pour le Web
             sauverPosition(*p, "web/data/refresh-data.js");
-            printf("Pion place.\n");
+            printf("Pion place avec succes sur l'ile %hhu.\n\n", caseID);
         }
-
-		pionsPoses++; // Un pion de plus a été validé !
-            
-        // VISUALISATION : On met à jour le fichier pour le Web
-        sauverPosition(*p, "web/data/refresh-data.js");
-        printf("Pion place avec succes sur l'ile %hhu.\n", caseID);
-
-	}
+    }
 }
 
 // test 
