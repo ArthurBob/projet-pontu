@@ -1,0 +1,39 @@
+## 🚀 Projet Pontu - Fiche de Démarrage Rapide
+
+Voici la marche à suivre pour qu'on soit tous opérationnels dès demain matin. L'arborescence et le code fourni par les profs sont déjà sur le repo.
+
+### 🛠️ ÉTAPE 1 : Le Setup (À faire une seule fois)
+
+1. **Créez votre Token GitHub (le nouveau mot de passe) :**
+    - Allez sur GitHub > *Settings* (votre profil) > *Developer settings* (tout en bas à gauche) > *Personal access tokens* > *Tokens (classic)*.
+    - Cliquez sur **Generate new token (classic)**.
+    - Cochez **uniquement la case `repo`**, générez et **COPIEZ LE TOKEN** (il ne s'affiche qu'une fois, gardez-le de côté).
+2. **Ouvrez votre terminal et configurez Git :**
+Tapez ces commandes une par une avec vos vraies infos :
+    - `git config --global user.name "Ton Prénom Nom"`
+    - `git config --global user.email "ton.mail.github@exemple.com"`
+    - `git config --global credential.helper store` *(indispensable pour que Git mémorise le token)*.
+3. **Récupérez le projet sur votre PC :**
+    - `git clone https://github.com/faoxii/projet-c-pontu`
+    - *Au moment où Git vous demande le mot de passe, **collez votre Token** (attention, rien ne s'affiche à l'écran quand on colle un mot de passe sous Linux, c'est normal, faites juste Entrée).*
+    - `cd projet-c-pontu`
+
+### 🌿 ÉTAPE 2 : On se sépare en binômes
+
+Pour ne pas écraser le code des autres, j'ai créé des branches de travail isolées. On ne code pas sur `main` !
+
+- **Binôme Standalone :** Tapez `git checkout dev-standalone`
+- **Binôme Diag :** Tapez `git checkout dev-diag`
+
+### 💻 ÉTAPE 3 : La routine du codeur
+
+- **Au début de la séance :** `git pull origin <nom-de-votre-branche>` *(pour récupérer le travail que l'autre membre du binôme a pu faire)*.
+- **À la fin de la séance (quand ça compile) :**
+    1. `git add .`
+    2. `git commit -m "Description de ce que vous avez codé"`
+    3. `git push origin <nom-de-votre-branche>`
+
+🎯 ÉTAPE 4 : Nos objectifs (Livrable 1 pour le 25/02 à 20h)
+
+- **Équipe Standalone :** Faire un programme qui permet de jouer à deux joueurs avec saisie au clavier. À chaque coup, ça doit générer un fichier `.json` lisible par la page web fournie, et il faut détecter la fin de partie.
+- **Équipe Diag :** Faire un outil en ligne de commande robuste qui prend un numéro et une chaîne "FENRLE", et génère un fichier `.json` avec une description saisie par l'utilisateur
