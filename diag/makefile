@@ -14,11 +14,12 @@ install: diag.static diag.exe
 LIB=-L../build/lib
 INC=-I../include -Wall
 
-diag.exe:diag.c 
-	gcc $(DEBUG) $(LIB) $(INC) diag.c -o diag.exe -lpontu
 
-diag.static:diag.c 
-	gcc -static $(DEBUG) $(INC) $(LIB)  diag.c -o diag.static  -lpontu
+diag.exe: diag.c diag_utils.c diag_utils.h ../standalone/utils.c ../standalone/utils.h
+	gcc $(DEBUG) $(LIB) $(INC) diag.c diag_utils.c ../standalone/utils.c -o diag.exe -lpontu
+
+diag.static: diag.c diag_utils.c diag_utils.h ../standalone/utils.c ../standalone/utils.h
+	gcc -static $(DEBUG) $(INC) $(LIB) diag.c diag_utils.c ../standalone/utils.c -o diag.static -lpontu
 
 clean: 
 	rm -rf diag.exe diag.static
