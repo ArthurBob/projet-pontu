@@ -1,48 +1,9 @@
 #include <stdio.h>
 #include <pontu.h>
 #include <stdlib.h>
-<<<<<<< HEAD
 #include <string.h>
 #include "diag.h"
-=======
-#include "diag.h"
 
-void transmettre_JSON(const char* nom_fichier, DiagrammePontu d){
-	int i;
-	FILE *f = fopen(nom_fichier, "w");
-	
-	//Verification d'ouverture du fichier
-	if(f==NULL){
-		printf("Impossible d'ouvrir le fichier");
-		return;
-	}
-	
-	//Ecriture du fichier avec le bon format
-	fprint(f, "traiterJson({\n");
-	fprint(f, "\"trait\": %hhu", d.trait);
-	fprint(f, "\"premierRoiBloque\": %hhu", d.premierRoiBloque);
-	fprint(f, "\"j1\":{\"pions\":[%hhu,%hhu],\"roi\":%hhu},\n", d.j1.pions[0], d.j1.pions[1], d.j1.pions[2]);
-	fprint(f, "\"j2\":{\"pions\":[%hhu,%hhu],\"roi\":%hhu},\n", d.j2.pions[0], d.j2.pions[1], d.j2.pions[2]);
-	fprint(f, "\"ponts\":[\n");
-	//Ecriture des ponts en colonne
-	for(i=0; i<40, i++){
-		//Ecriture du numéro
-		fprint(f, "%hhu", d.bitmapPonts[i]);
-		
-		//Ecriture de la virgule (car le dernier n'en a pas)
-		if(i<39){
-			fprint(f, ",\n");
-		}
-		else{
-			fprint(f, "\n");
-		}
-	}
-	fprint(f, "]});");
-	fclose(f);
-	printf("Le fichier a été mis a jour avec succès\n");
-}
-
->>>>>>> 13c64058e3211ed98f4f2cef73100b65d07d95dc
 int main(int argc, char ** argv){
 
 /* 1- Gestion des arguments (argc/argv) : Écrire la logique qui vérifie si le 
@@ -56,18 +17,19 @@ if (argc != 3)
 }
 
 //transformer argv[1] en un entier
-int num=atoi(argv[1]);
+octet num=atoi(argv[1]);
 
 //Copie le pointeur argv[2] dans une variable
-char* position = argv[2];
+char* position = argv[2]; //pb
 
 /* 2- Module de saisie interactive : Créer les fonctions demandant à 
 l'utilisateur le nom du fichier et la description.*/
 
 char fileName[100];
 printf("\nQuelle est le nom du fichier de sortie ?");
-while (getchar() != '\n'); // Vide le buffer
-fgets(fileName, sizeof(fileName), stdin);
+fflush(stdout); 
+scanf(" %99[^\n]", fileName); // Lit tout sauf le \n
+getchar(); // Consomme le \n restant en fin de saisie
 
 //Enlever le \n en trop à la fin de la chaîne
 for (i=0; i<strlen(fileName); i++)
@@ -109,15 +71,38 @@ if (strlen(description) == 0)
 	strcpy(description, "Pas de description");
 }
 
-//ouvrir le fichier
-FILE* monFichier = fopen(fullPath, "w");
-if (monFichier == NULL)
-{
-	printf("\nImpossible d'ouvrir le fichier");
-	return 1;
-}
+// void transmettre_JSON(fileName, description);
 
 return 0;	
 }
 
-
+void transmettre_JSON(const char* nom_fichier, T_Position d){
+    int i;
+    FILE *f = fopen(nom_fichier, "w");
+    
+    if(f==NULL){
+        printf("Impossible d'ouvrir le fichier\n");
+        return;
+    }
+    
+    fprintf(f, "traiterJson({\n");
+    fprintf(f, "\"trait\": %hhu,\n", d.trait);
+    fprintf(f, "\"premierRoiBloque\": %hhu,\n", d.premierRoiBloque);
+    
+    // Correction des accès : d.j1 est un tableau de T_Pion, on accède au champ .ile
+    fprintf(f, "\"j1\":{\"pions\":[%hhu,%hhu],\"roi\":%hhu},\n", d.j1[0].ile, d.j1[1].ile, d.j1[2].ile);
+    fprintf(f, "\"j2\":{\"pions\":[%hhu,%hhu],\"roi\":%hhu},\n", d.j2[0].ile, d.j2[1].ile, d.j2[2].ile);
+    
+    fprintf(f, "\"ponts\":[\n");
+    for(i=0; i<40; i++){ // Correction ici : ";" au lieu de ","
+        fprintf(f, "%hhu", d.bitmapPonts[i]);
+        if(i<39){
+            fprintf(f, ",\n");
+        } else {
+            fprintf(f, "\n");
+        }
+    }
+    fprintf(f, "]});");
+    fclose(f);
+    printf("Le fichier %s a été mis a jour avec succès\n", nom_fichier);
+}
